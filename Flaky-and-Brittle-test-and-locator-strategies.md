@@ -115,19 +115,44 @@ List of problems
 ## 4. Workshop with Robust locators/selectors
 * [Web-first assertion](https://playwright.dev/docs/api/class-playwrightassertions)
 ```
-test.fixme('B1. กด "Save draft" แล้วเห็นข้อความ Draft saved', async ({ page }) => {
+test.fixme('1. กด "Save draft" แล้วเห็นข้อความ Draft saved', async ({ page }) => {
   await page.goto('/lab.html');
   // TODO: ใช้ getByRole + web-first assertion (expect(...).toBeVisible())
 });
 
-test.fixme('B2. รายการทีมต้องมี "Somchai" (ลำดับสุ่มทุกครั้ง)', async ({ page }) => {
+test.fixme('2. รายการทีมต้องมี "Somchai" (ลำดับสุ่มทุกครั้ง)', async ({ page }) => {
   await page.goto('/lab.html');
   // TODO: ห้ามใช้ nth() / $$  -> ใช้ getByRole('list', { name }) + filter({ hasText })
 });
 
-test.fixme('B3. Start order แล้วสถานะต้องเป็น Shipped', async ({ page }) => {
+test.fixme('33. Start order แล้วสถานะต้องเป็น Shipped', async ({ page }) => {
   await page.goto('/lab.html');
   // TODO: ห้ามใช้ waitForTimeout -> ใช้ expect(locator).toHaveText('Shipped', { timeout: ... })
+});
+```
+
+Solution
+```
+import { test, expect } from '@playwright/test';
+const NO_AUTH = { cookies: [], origins: [] };
+test.use({ storageState: NO_AUTH });
+
+test('1. กด "Save draft" แล้วเห็นข้อความ Draft saved', async ({ page }) => {
+  await page.goto('/lab.html');
+  await page.getByRole('button', { name: 'Save draft' }).click();
+  await expect(page.getByText('Draft saved')).toBeVisible();
+});
+
+test('2. รายการทีมต้องมี "Somchai" (ลำดับสุ่มทุกครั้ง)', async ({ page }) => {
+  await page.goto('/lab.html');
+  const team = page.getByRole('list', { name: 'Team' });
+  await expect(team.getByRole('listitem').filter({ hasText: 'Somchai' })).toHaveText('Somchai (QA)');
+});
+
+test('3. Start order แล้วสถานะต้องเป็น Shipped', async ({ page }) => {
+  await page.goto('/lab.html');
+  await page.getByRole('button', { name: 'Start order' }).click();
+  await expect(page.getByTestId('order-status')).toHaveText('Shipped', { timeout: 5_000 });
 });
 ```
 
