@@ -16,7 +16,7 @@
 import { test, expect } from '@playwright/test';
 const NO_AUTH = { cookies: [], origins: [] };
 
-test.describe('1.1 Brittle locators (anti-pattern)', () => {
+test.describe('Brittle locators (anti-pattern)', () => {
   test.use({ storageState: NO_AUTH });
 
   test('brittle: hard-coded CSS id', async ({ page }) => {
@@ -43,7 +43,7 @@ test.describe('1.1 Brittle locators (anti-pattern)', () => {
 });
 ```
 
-2. Problem :: Duplication URL
+### Problem :: Duplication URL
 ```
 await page.goto('https://demo-web-playwright.vercel.app/lab.html');
 ```
@@ -59,5 +59,28 @@ export default defineConfig({
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
   },
+```
+
+## 2. Robust locators
+```
+test.describe('Robust locators', () => {
+  test.use({ storageState: NO_AUTH });
+  test.beforeEach(async ({ page }) => { await page.goto('/lab.html'); });
+
+  test('getByRole + accessible name (แนะนำเป็นอันดับแรก)', { tag: '@smoke' }, async ({ page }) => {
+    await page.getByRole('button', { name: 'Save draft' }).click();
+    await expect(page.getByText('Draft saved')).toBeVisible();
+  });
+
+  test('getByTestId สำหรับ element ที่ไม่มี role/ข้อความที่เสถียร', async ({ page }) => {
+    await page.getByTestId('save-draft').click();
+    await expect(page.getByTestId('draft-result')).toHaveText('Draft saved');
+  });
+
+  test('getByLabel สำหรับ form field', async ({ page }) => {
+    await page.getByLabel('City').fill('Chi');
+    await expect(page.getByRole('option', { name: 'Chiang Mai' })).toBeVisible();
+  });
+});
 ```
 
