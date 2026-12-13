@@ -43,3 +43,21 @@ test.describe('1.1 Brittle locators (anti-pattern)', () => {
 });
 ```
 
+2. Problem :: Duplication URL
+```
+await page.goto('https://demo-web-playwright.vercel.app/lab.html');
+```
+
+Use `baseURL` in file `playwright.config.ts`
+```
+export default defineConfig({
+  
+  use: {
+    /* Base URL to use in actions like `await page.goto('')`. */
+    baseURL: 'https://demo-web-playwright.vercel.app',
+
+    /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
+    trace: 'on-first-retry',
+  },
+```
+
