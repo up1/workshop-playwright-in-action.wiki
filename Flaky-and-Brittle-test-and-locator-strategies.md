@@ -83,4 +83,33 @@ test.describe('Robust locators', () => {
   });
 });
 ```
+## 3. BAD test cases
+```
+import { test, expect } from '@playwright/test';
+import { AUTH_FILES, USERS } from '../src/data/users';
+test.use({ storageState: AUTH_FILES.admin });
+
+test('BAD test case', async ({ page }) => {
+  await page.goto('https://demo-web-playwright.vercel.app');
+  await page.waitForTimeout(2000);
+  await page.click('body > main > section:nth-child(7) > button');
+  const items = await page.$$('#team-list li');
+  expect(await items[0].innerText()).toBe('Somchai (QA)');
+  await page.click('#start-order');
+  await page.waitForTimeout(3000);
+  expect(await page.innerText('[data-testid=order-status]')).toBe('Shipped');
+});
+```
+
+List of problems
+```
+1. hard-code URL/port  -> ใช้ baseURL ใน config แล้ว goto('/lab.html')
+2. waitForTimeout(2000) -> sleep ตายตัว: ช้าเมื่อระบบเร็ว และไม่พอเมื่อระบบช้า (Flaky)
+3. selector 'body > main > section:nth-child(7) > button' ผูกกับโครงสร้าง DOM (Brittle)
+4. page.$$ + items[0] ไม่มี auto-wait และลำดับรายการสุ่ม -> ต้องใช้ locator + filter
+5. innerText() อ่านค่าครั้งเดียวทันที ไม่ retry -> ใช้ web-first assertion (toHaveText)
+6. page.click(selector) แบบ string เป็น API เก่า ใช้ locator (getByRole/getByTestId) แทน
+7. ทดสอบ 3 เรื่องในเทสต์เดียว -> แยกให้อิสระต่อกัน
+
+```
 
