@@ -4,6 +4,34 @@
   * Retry จนผ่านหรือหมด expect.timeout
   * ต่างจาก isVisible(), textContent(), innerText(), count() ที่ อ่านครั้งเดียวทันที
 
+## Config timeout
+* timeout (Test Timeout)
+  * Total runtime for the entire test (including beforeEach hooks and fixtures)
+* expect.timeout
+  * How long expect(locator) auto-retries until a condition passes
+* actionTimeout
+  * waits for actionability checks (click, fill)
+* navigationTimeout
+  * How long page navigations (.goto(), .reload(), .waitForURL()) wait to complete
+```
+export default defineConfig({
+  
+  timeout: 30_000,
+  expect: {
+    timeout: 5_000,
+    toHaveScreenshot: { maxDiffPixelRatio: 0.01, animations: 'disabled' },
+  },
+  // ---- reporters: ใน CI ใช้ blob เพื่อ merge ผล shard ----
+  reporter: process.env.CI
+    ? [['blob'], ['github']]
+    : [['list'], ['html', { open: 'never' }]],
+
+  use: {
+    actionTimeout: 10_000,
+    navigationTimeout: 15_000,
+  },
+```
+
 ## Example of Auto-waiting
 ```
 import { test, expect } from '@playwright/test';
