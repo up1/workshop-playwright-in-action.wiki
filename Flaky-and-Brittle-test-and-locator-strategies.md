@@ -110,6 +110,24 @@ List of problems
 5. innerText() อ่านค่าครั้งเดียวทันที ไม่ retry -> ใช้ web-first assertion (toHaveText)
 6. page.click(selector) แบบ string เป็น API เก่า ใช้ locator (getByRole/getByTestId) แทน
 7. ทดสอบ 3 เรื่องในเทสต์เดียว -> แยกให้อิสระต่อกัน
+```
 
+## 4. Workshop with Robust locators/selectors
+* [Web-first assertion](https://playwright.dev/docs/api/class-playwrightassertions)
+```
+test.fixme('B1. กด "Save draft" แล้วเห็นข้อความ Draft saved', async ({ page }) => {
+  await page.goto('/lab.html');
+  // TODO: ใช้ getByRole + web-first assertion (expect(...).toBeVisible())
+});
+
+test.fixme('B2. รายการทีมต้องมี "Somchai" (ลำดับสุ่มทุกครั้ง)', async ({ page }) => {
+  await page.goto('/lab.html');
+  // TODO: ห้ามใช้ nth() / $$  -> ใช้ getByRole('list', { name }) + filter({ hasText })
+});
+
+test.fixme('B3. Start order แล้วสถานะต้องเป็น Shipped', async ({ page }) => {
+  await page.goto('/lab.html');
+  // TODO: ห้ามใช้ waitForTimeout -> ใช้ expect(locator).toHaveText('Shipped', { timeout: ... })
+});
 ```
 
