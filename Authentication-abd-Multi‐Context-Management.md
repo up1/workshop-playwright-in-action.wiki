@@ -69,3 +69,23 @@ export const AUTH_FILES = {
 export const NO_AUTH = { cookies: [], origins: [] };
 
 ```
+
+## Config `playwright.config.ts`
+
+```
+projects: [
+
+    { name: 'setup', testDir: './src/setup', testMatch: /auth\.setup\.ts/ },
+
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'], storageState: `${AUTH_DIR}/user.json` },
+    },
+```
+
+## Run setup
+```
+$npx playwright test --project setup
+```
+Created output in folder `./playwright/.auth/`
+* *.json
