@@ -178,6 +178,33 @@ export class LoginPage {
 
 ```
 
+## Test case :: Login
+
+```
+import { test as testcase, expect } from '@playwright/test';
+import { NewRequestPage } from '../src/pages/NewRequestPage';
+import { LoginPage } from '../src/pages/LoginPage';
+
+function uniqueText(prefix: string): string {
+  return `${prefix} ${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+}
+
+testcase('Login success without POM', async ({ page }) => {
+  await page.goto('/login.html');
+  await page.getByLabel('Username').fill('alice');
+  await page.getByLabel('Password').fill('password123');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page).toHaveURL('/');
+});
+
+testcase('Login success with POM', async ({ page }) => {
+  const login = new LoginPage(page);
+  await login.goto();
+  await login.login('alice', 'password123');
+  await expect(page).toHaveURL('/');
+});
+```
+
 
 ## Test case :: user ส่งคำขอ -> admin อนุมัติ -> user เห็นผล
 ```
