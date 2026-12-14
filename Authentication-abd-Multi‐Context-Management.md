@@ -157,3 +157,8 @@ Run
 ```
 npx playwright test  --grep @login
 ```
+
+## Run in UI mode
+```
+$npx playwright test --ui --project chromium
+```
