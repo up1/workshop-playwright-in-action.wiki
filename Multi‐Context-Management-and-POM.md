@@ -109,7 +109,9 @@ export class DashboardPage {
 File `./src/pages/NewRequestPage.ts`
 ```
 import { type Page, type Locator } from '@playwright/test';
-import type { LeaveFormData } from '../data/load-data';
+
+interface LeaveFormData { type: string; startDate: string; endDate: string; reason: string }
+
 
 export class NewRequestPage {
   readonly type: Locator;
@@ -177,7 +179,57 @@ export class LoginPage {
 ```
 
 
+## Test case :: user ส่งคำขอ -> admin อนุมัติ -> user เห็นผล
+```
+import { test, expect } from '@playwright/test';
+import { AUTH_FILES } from '../src/setup/users';
 
+import { AdminPage } from '../src/pages/AdminPage';
+import { DashboardPage } from '../src/pages/DashboardPage';
+import { NewRequestPage } from '../src/pages/NewRequestPage';
+
+function uniqueText(prefix: string): string {
+  return `${prefix} ${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+}
+
+test.afterEach(async ({ browser }) => {
+  const contexts = browser.contexts();
+  for (const context of contexts) {
+    await context.close();
+  }
+});
+
+test.describe('Multi-context: user ส่งคำขอ -> admin อนุมัติ -> user เห็นผล', () => {
+  test('แบบ manual: สร้าง context เอง 2 ใบ', async ({ browser }) => {
+    const reason = uniqueText('Manual multi-context');
+
+    const userContext = await browser.newContext({ storageState: AUTH_FILES.alice });
+    const adminContext = await browser.newContext({ storageState: AUTH_FILES.admin });
+    const userPage = await userContext.newPage();
+    const adminPage = await adminContext.newPage();
+
+    // 1) user ส่งคำขอ
+    const newRequest = new NewRequestPage(userPage);
+    await newRequest.goto();
+    await newRequest.submitForm({ type: 'annual', startDate: '2027-07-01', endDate: '2027-07-03', reason });
+
+    // 2) admin อนุมัติ (คนละ context = คนละ session)
+    const admin = new AdminPage(adminPage);
+    await admin.goto();
+    await admin.approve(reason);
+    await expect(admin.toast).toHaveText('Request approved');
+    await expect(admin.rowFor(reason)).toHaveCount(0);
+
+    // 3) user reload แล้วเห็น approved
+    const dashboard = new DashboardPage(userPage);
+    await dashboard.goto();
+    await expect(dashboard.statusBadge(reason)).toHaveText('approved');
+
+    await userContext.close();
+    await adminContext.close();
+  });
+});
+```
 
 ## Run test in UI mode
 ```
