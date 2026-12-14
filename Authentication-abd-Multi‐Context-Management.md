@@ -1,1 +1,2 @@
-# Authentication abd Multi-Context Management
+# Authentication and Multi-Context Management
+* [Playwright's authentication](https://playwright.dev/docs/auth)
