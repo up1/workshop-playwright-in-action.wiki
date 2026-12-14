@@ -114,3 +114,40 @@ test.describe('Web-first assertions vs การอ่านค่าครั�
   });
 });
 ```
+
+## More workshop
+```
+import { test, expect } from '@playwright/test';
+
+test.beforeEach(async ({ page }) => { await page.goto('/lab.html'); });
+
+test('1. โหลดรายการแล้วต้องมี 5 รายการ', async ({ page }) => {
+  await page.getByRole('button', { name: 'Load items' }).click();
+  // web-first assertion: retry จนครบ 5 หรือหมดเวลา (ไม่ต้องเดาเวลา)
+  await expect(page.getByRole('list', { name: 'Items' }).getByRole('listitem')).toHaveCount(5);
+});
+
+test('2. เลือกเมืองจาก autocomplete', async ({ page }) => {
+  const city = page.getByLabel('City');
+  await city.pressSequentially('Phu', { delay: 60 });
+  await page.getByRole('option', { name: 'Phuket' }).click(); // click auto-wait จน option โผล่
+  await expect(city).toHaveValue('Phuket');
+});
+
+test('3. Run job แล้วเห็น Job complete', async ({ page }) => {
+  await page.getByRole('button', { name: 'Run job' }).click();
+
+  // expect role=status with class="overlay"
+  await expect(page.getByRole('status').locator(':scope.overlay')).toBeVisible(); // overlay แสดง
+  await expect(page.getByTestId('job-result')).toBeVisible();        // รอจน overlay หายและผลโผล่
+  await expect(page.getByRole('status').locator(':scope.overlay')).toBeHidden();
+});
+
+test('4. สถานะ order เปลี่ยนตามลำดับ', async ({ page }) => {
+  const status = page.getByTestId('order-status');
+  await expect(status).toHaveText('Idle');
+  await page.getByRole('button', { name: 'Start order' }).click();
+  await expect(status).toHaveText('Processing');
+  await expect(status).toHaveText('Shipped', { timeout: 6_000 });
+});
+```
