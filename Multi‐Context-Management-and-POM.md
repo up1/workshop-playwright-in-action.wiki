@@ -17,6 +17,6 @@ const adminPage = await adminContext.newPage();
 ```
 
 ## Design with [POM (Page Object Model)](https://playwright.dev/docs/pom)
-* NewRequestPage
-* AdminPage
-* DashboardPage
+* `NewRequestPage` with userContext
+* `DashboardPage` with userContext
+* `AdminPage` with adminContext
