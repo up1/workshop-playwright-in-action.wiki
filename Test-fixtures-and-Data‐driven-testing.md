@@ -95,5 +95,10 @@ test.describe('POM + fixtures: เทสต์อ่านเหมือนเ�
 
 
 ## Data-Driven Testing (Parameterized Tests)
+Playwright Test doesn't require a special plugin for parameterization—you simply loop over an array or external JSON/CSV file to dynamically generate test() blocks.
+* `Isolation`
+  * Each iteration creates a distinct, independent test case that can run in parallel.
+* `Unique titles` 
+  * Always include a unique variable in the test title (e.g., ${data.scenario}).
 
 
