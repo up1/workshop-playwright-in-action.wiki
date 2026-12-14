@@ -89,3 +89,71 @@ $npx playwright test --project setup
 ```
 Created output in folder `./playwright/.auth/`
 * *.json
+
+## Run test with autologin
+```
+import { test, expect } from '@playwright/test';
+import { AUTH_FILES, USERS } from '../src/setup/users';
+
+test.describe('Login features', { tag: ['@login', '@e2e'] }, () => {
+
+  // Reuse the admin session created by auth.setup.ts
+  test.use({ storageState: AUTH_FILES.admin });
+
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/');
+  });
+
+  test('E2E', async ({ page }) => {
+    // Already logged in as admin: no redirect to login.html
+    await expect(page).not.toHaveURL(/login\.html/);
+    await expect(page.getByTestId('user-name')).toHaveText(USERS.admin.name);
+  });
+});
+```
+
+Run
+```
+$npx playwright test  --grep @autologin
+```
+
+## Run test with login page
+```
+import { test, expect } from '@playwright/test';
+import { NO_AUTH } from '../src/setup/users';
+
+# No login
+test.use({ storageState: NO_AUTH });
+
+test.describe('Login features', { tag: ['@login', '@e2e'] }, () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('https://demo-web-playwright.vercel.app/');
+  });
+
+  test('E2E', async ({ page }) => {
+    // Check rediect to login.html and page is ready for login
+    await expect(page).toHaveURL('https://demo-web-playwright.vercel.app/login.html');
+    await expect(page.getByRole('textbox', { name: 'Username' })).toBeVisible();
+
+    // Fill in login credentials and submit the form
+    await page.getByRole('textbox', { name: 'Username' }).click();
+    await page.getByRole('textbox', { name: 'Username' }).fill('admin');
+    await page.getByRole('textbox', { name: 'Password' }).click();
+    await page.getByRole('textbox', { name: 'Password' }).fill('admin123');
+    await page.getByRole('button', { name: 'Sign in' }).click();
+
+    // Check url admin.html
+    await expect(page).toHaveURL('https://demo-web-playwright.vercel.app/admin.html');
+    // Check text in page element <h1>Pending approvals</h1> = Pending approvals
+    const heading = await page.locator('h1');
+    await expect(heading).toHaveText('Pending approvals');
+   
+  });
+
+});
+```
+
+Run
+```
+npx playwright test  --grep @login
+```
