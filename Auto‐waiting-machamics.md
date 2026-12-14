@@ -3,6 +3,8 @@
 * web-first assertions
   * Retry จนผ่านหรือหมด expect.timeout
   * ต่างจาก isVisible(), textContent(), innerText(), count() ที่ อ่านครั้งเดียวทันที
+* Auto-retrying assertions
+  * https://playwright.dev/docs/test-assertions#auto-retrying-assertions
 
 ## Config timeout
 * timeout (Test Timeout)
