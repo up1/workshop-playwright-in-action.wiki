@@ -178,7 +178,7 @@ export class LoginPage {
 
 ```
 
-## Test case :: Login
+## Test case :: Login success
 
 ```
 import { test as testcase, expect } from '@playwright/test';
@@ -202,6 +202,47 @@ testcase('Login success with POM', async ({ page }) => {
   await login.goto();
   await login.login('alice', 'password123');
   await expect(page).toHaveURL('/');
+});
+```
+
+## Test case :: user สร้างคำร้องขอ
+```
+import { test as testcase, expect } from '@playwright/test';
+import { NewRequestPage } from '../src/pages/NewRequestPage';
+
+function uniqueText(prefix: string): string {
+  return `${prefix} ${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+}
+
+
+testcase('สร้างคำขอลา (ไม่ใช้ POM)', async ({ page }) => {
+    const reason = uniqueText('Without POM');
+    await page.goto('/new-request.html');
+    await page.getByLabel('Leave type').selectOption('annual');
+    await page.getByLabel('Start date').fill('2027-06-01');
+    await page.getByLabel('End date').fill('2027-06-02');
+    await page.getByLabel('Reason').fill(reason);
+    await page.getByRole('button', { name: 'Submit request' }).click();
+    await expect(page.getByRole('row').filter({ hasText: reason })).toBeVisible();
+});
+
+testcase('สร้างคำขอลา (ใช้ POM)', async ({ page }) => {
+  const reason = uniqueText('With POM');
+  const newRequest = new NewRequestPage(page);
+  await newRequest.goto();
+  await newRequest.fill({
+    type: 'annual',
+    startDate: '2027-06-01',
+    endDate: '2027-06-02',
+    reason,
+  });
+  await newRequest.submitForm({
+    type: 'annual',
+    startDate: '2027-06-01',
+    endDate: '2027-06-02',
+    reason,
+  });
+  await expect(page.getByRole('row').filter({ hasText: reason })).toBeVisible();
 });
 ```
 
