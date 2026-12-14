@@ -101,4 +101,56 @@ Playwright Test doesn't require a special plugin for parameterization—you simp
 * `Unique titles` 
   * Always include a unique variable in the test title (e.g., ${data.scenario}).
 
+Install csv-parse lib
+```
+$npm i -S csv-parse
+```
+
+Create test case with data from CSV file
+```
+import { test, expect } from '../src/fixtures';
+import { readFileSync } from 'fs';
+import { resolve } from 'path';
+import { parse } from 'csv-parse/sync';
+
+function uniqueText(prefix: string): string {
+    return `${prefix} ${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+}
+
+// ข้อมูลฟอร์มการลาที่ใช้ในเทสต์
+interface LeaveFormData { type: string; startDate: string; endDate: string; reason: string }
+interface ValidScenario extends LeaveFormData { title: string }
+const validScenarios = () => readCsv<ValidScenario & Record<string, string>>('./data/valid-requests.csv');
+
+function readCsv<T extends Record<string, string>>(file: string): T[] {
+  return parse(readFileSync(resolve(file), 'utf-8'), { columns: true, skip_empty_lines: true, trim: true, bom: true }) as T[];
+}
+
+test.beforeAll(async () => {
+  // Call rest api ti reset data :: /api/reset
+  await fetch('https://demo-web-playwright.vercel.app/api/reset', { method: 'POST' });
+});
+
+// เทสต์สำหรับกรณีสำเร็จ โดยใช้ข้อมูลจาก CSV
+test.describe('Success case with create a leave request :: Data-driven จาก CSV', () => {
+  for (const s of validScenarios()) {
+    test(`สร้างสำเร็จ: ${s.title}`, async ({ newRequestPage, dashboardPage }) => {
+      const reason = uniqueText(s.reason); // ทำให้ข้อมูลไม่ซ้ำ -> รัน parallel ได้
+      await newRequestPage.goto();
+      await newRequestPage.submitForm({ ...s, reason });
+      await expect(dashboardPage.statusBadge(reason)).toHaveText('pending');
+    });
+  }
+});
+```
+
+File data = `./data/valid-requests.csv`
+```title,type,startDate,endDate,reason
+annual leave one week,annual,2027-04-05,2027-04-09,Songkran holiday with family
+sick leave one day,sick,2027-04-12,2027-04-12,Fever and headache
+personal leave thai text,personal,2027-04-20,2027-04-20,ไปทำธุระที่ที่ว่าการอำเภอ
+```
+
+
+
 
