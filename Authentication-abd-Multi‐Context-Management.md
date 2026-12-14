@@ -1,4 +1,4 @@
-# Authentication and Multi-Context Management
+# Authentication
 * [Playwright's authentication](https://playwright.dev/docs/auth)
 * Isolated environments
 
