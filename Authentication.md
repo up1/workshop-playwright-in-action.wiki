@@ -95,7 +95,7 @@ Created output in folder `./playwright/.auth/`
 import { test, expect } from '@playwright/test';
 import { AUTH_FILES, USERS } from '../src/setup/users';
 
-test.describe('Login features', { tag: ['@login', '@e2e'] }, () => {
+test.describe('Login features', { tag: ['@autologin', '@e2e'] }, () => {
 
   // Reuse the admin session created by auth.setup.ts
   test.use({ storageState: AUTH_FILES.admin });
@@ -106,7 +106,7 @@ test.describe('Login features', { tag: ['@login', '@e2e'] }, () => {
 
   test('E2E', async ({ page }) => {
     // Already logged in as admin: no redirect to login.html
-    await expect(page).not.toHaveURL(/login\.html/);
+    await expect(page).not.toHaveURL(/admin\.html/);
     await expect(page.getByTestId('user-name')).toHaveText(USERS.admin.name);
   });
 });
