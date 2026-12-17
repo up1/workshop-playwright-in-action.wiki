@@ -141,7 +141,7 @@ test('3. Run job แล้วเห็น Job complete', async ({ page }) => {
 
   // expect role=status with class="overlay"
   await expect(page.getByRole('status').locator(':scope.overlay')).toBeVisible(); // overlay แสดง
-  await expect(page.getByTestId('job-result')).toBeVisible();        // รอจน overlay หายและผลโผล่
+  await expect(page.getByTestId('job-result')).toBeVisible();        // รอจน overlay หายและผลแสดง
   await expect(page.getByRole('status').locator(':scope.overlay')).toBeHidden();
 });
 
