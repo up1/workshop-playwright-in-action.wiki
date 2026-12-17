@@ -1,4 +1,35 @@
 ## Mocking
+* https://playwright.dev/docs/network
+
+## Sequence diagram of web and API
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Web
+    participant API
+
+    Note over Web,API: Open the app at "/"
+    Web->>API: GET /api/me
+    API-->>Web: 401 Unauthorized
+    Note over Web: Redirect to /login.html
+
+    Note over Web: Fill username "admin" and password "admin123", click "Sign in"
+    Web->>API: POST /api/login
+    API-->>Web: 200 {status: success, message: Login successful}
+    Web->>API: GET /api/me
+    API-->>Web: 200 {username: admin, role: admin, name: Admin Boss Somkiat}
+    Note over Web: Show "My leave requests"
+
+    Note over Web: Go to /admin.html
+    Web->>API: GET /api/me
+    API-->>Web: 200 admin profile
+    Web->>API: GET /api/requests?status=pending
+    API-->>Web: 200 [Alice (id 3), Bob (id 4), Charlie (id 5)]
+    Note over Web: Show "Pending approvals", caption "3 pending request(s)" and the first row
+```
+
+## Example code
 ```
 import { test, expect } from '@playwright/test';
 
