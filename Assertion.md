@@ -41,8 +41,8 @@ trategy | How It Schedules the Retry | Ideal Use Case | Trade-off
 trategy | How It Schedules the Retry | Ideal Use Case | Trade-off
 -- | -- | -- | --
 'immediate' (Default) | Spawns a new worker and retries the failed test before running the remaining unrun tests in that file. | Getting fast feedback on flaky tests during normal runs. | A persistently failing test burns all retry attempts upfront, delaying the first run of subsequent tests.
-'deferred' | Pushes the retry to the end of the queue after all unrun tests have had their first attempt. | Time-boxed CI jobs where every test must get at least one execution attempt before the job times out. | You find out later in the run whether a flaky test ultimately passed.
-'isolated' | Waits until all other tests finish, then runs retries one at a time with zero parallelism. | Resource-heavy tests that fail due to CPU/memory spikes or concurrency collisions when other workers run simultaneously. | Significantly increases total test suite duration since retries cannot run in parallel.
+'deferred' | Pushes the retry to the end of the queue after all unrun tests have had their first attempt. | **Time-boxed** CI jobs where every test must get at least one execution attempt before the job times out. | You find out later in the run whether a flaky test ultimately passed.
+'isolated' | Waits until all other tests finish, then runs retries one at a time with zero parallelism. | **Resource-heavy** tests that fail due to CPU/memory spikes or concurrency collisions when other workers run simultaneously. | Significantly increases total test suite duration since retries cannot run in parallel.
 
 
 
